@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
-import { UploadCloud, AlertOctagon, CheckCircle2, FileSpreadsheet, RefreshCw } from 'lucide-react';
+import { UploadCloud, AlertTriangle, CheckCircle2, FileText, RefreshCw, Sparkles } from 'lucide-react';
 
 export default function OperatorHub() {
     // Ingestion form state
@@ -26,16 +26,12 @@ export default function OperatorHub() {
         };
 
         try {
-            // Target the Django API upload path we created in Step 4
             const response = await axios.post('http://127.0.0.1:8000/api/intake/upload/', payload);
             setSuccessData(response.data);
-
-            // Clean up inputs on structural success
             setStudentId('');
             setAbsences('');
             setGradeTrend('');
         } catch (error) {
-            // If our backend failure injection triggers, catch the HTTP 400 response cleanly
             if (error.response && error.response.data) {
                 setFailureError(error.response.data.error);
             } else {
@@ -49,42 +45,48 @@ export default function OperatorHub() {
     // Quick fill helper to easily demonstrate the Failure Injection to the jury
     const triggerFailureInjectionSimulation = () => {
         setStudentId('STD_99');
-        setAbsences('XYZ_INVALID'); // Text string injected into an integer slot
+        setAbsences('XYZ_INVALID');
         setGradeTrend('-3.5');
+        setSuccessData(null);
+        setFailureError(null);
     };
 
     return (
         <div className="space-y-6">
             {/* Context Heading */}
-            <div>
-                <h2 className="text-2xl font-bold text-white tracking-tight">Data Intake & Parsing Desk</h2>
-                <p className="text-sm text-slate-400 mt-1">
-                    Role Workspace: <strong>Operator</strong> — Authorized to update student attendance and academic metrics profiles.
-                </p>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl font-extrabold text-white tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+                        Data Intake & Ingestion Desk
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                        Role Workspace: <span className="text-emerald-400 font-semibold">Operator</span> — Authorized to ingest weekly student records.
+                    </p>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Form Intake Section */}
-                <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-md font-semibold text-slate-200 flex items-center gap-2">
-                            <FileSpreadsheet size={18} className="text-emerald-400" />
-                            Record Ingestion Registry
+                <div className="lg:col-span-2 bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-800/60">
+                        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                            <FileText size={18} className="text-emerald-400" />
+                            Weekly Record Entry
                         </h3>
                         <button
                             type="button"
                             onClick={triggerFailureInjectionSimulation}
-                            className="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-medium px-3 py-1.5 rounded-lg border border-amber-500/30 transition-colors"
+                            className="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-semibold px-3.5 py-2 rounded-xl border border-amber-500/20 transition-all cursor-pointer active:scale-95"
                         >
                             ⚡ Inject Scenario 1 Malformed Data
                         </button>
                     </div>
 
-                    <form onSubmit={handleFormSubmit} className="space-y-4">
+                    <form onSubmit={handleFormSubmit} className="space-y-5">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                                    Student Identifier
+                            <div className="space-y-1.5">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    Student ID
                                 </label>
                                 <input
                                     type="text"
@@ -92,26 +94,26 @@ export default function OperatorHub() {
                                     value={studentId}
                                     onChange={(e) => setStudentId(e.target.value)}
                                     placeholder="e.g., STD_01"
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono"
+                                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm font-mono transition-all"
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            <div className="space-y-1.5">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                     Absences Count
                                 </label>
                                 <input
-                                    type="text" // Raw text string allowed to permit demonstration of the structural parsing failure
+                                    type="text"
                                     required
                                     value={absences}
                                     onChange={(e) => setAbsences(e.target.value)}
                                     placeholder="e.g., 7"
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
+                                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm transition-all"
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            <div className="space-y-1.5">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                     Grade Trend (Delta)
                                 </label>
                                 <input
@@ -120,7 +122,7 @@ export default function OperatorHub() {
                                     value={gradeTrend}
                                     onChange={(e) => setGradeTrend(e.target.value)}
                                     placeholder="e.g., -4.0"
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
+                                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm transition-all"
                                 />
                             </div>
                         </div>
@@ -128,67 +130,77 @@ export default function OperatorHub() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 transition-colors font-medium py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 mt-2"
+                            className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 transition-all font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2 mt-2 shadow-[0_4px_20px_rgba(16,185,129,0.15)] cursor-pointer active:scale-[0.99]"
                         >
                             {loading ? (
                                 <RefreshCw size={16} className="animate-spin" />
                             ) : (
                                 <UploadCloud size={16} />
                             )}
-                            Parse and Commit to Core Domain Layer
+                            Ingest & Evaluate Case Record
                         </button>
                     </form>
                 </div>
 
                 {/* Live Output & Evidence Terminal Panel */}
-                <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex flex-col justify-between">
-                    <h3 className="text-md font-semibold text-slate-200 mb-4">System Operational Telemetry</h3>
+                <div className="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-4 flex items-center gap-2">
+                            <Sparkles size={16} className="text-emerald-400" />
+                            Ingestion Status Telemetry
+                        </h3>
+                        <div className="bg-slate-950/90 rounded-xl p-4 font-mono text-xs border border-slate-800/80 min-h-[220px] flex flex-col justify-center items-center relative overflow-hidden">
+                            {/* Inner terminal glow */}
+                            <div className="absolute inset-0 bg-radial from-emerald-500/5 to-transparent pointer-events-none"></div>
 
-                    <div className="flex-1 bg-slate-950 rounded-lg p-4 font-mono text-xs overflow-y-auto min-h-[180px] max-h-[220px] border border-slate-800 flex flex-col justify-center items-center text-center">
-                        {!successData && !failureError && (
-                            <p className="text-slate-500 italic">Awaiting intake dispatch transmission matrix...</p>
-                        )}
-
-                        {/* Happy Path Display Layout */}
-                        {successData && (
-                            <div className="w-full text-left space-y-3">
-                                <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1">
-                                    <CheckCircle2 size={16} />
-                                    <span>COMMIT SUCCESSFUL</span>
+                            {!successData && !failureError && (
+                                <div className="text-center space-y-2 relative z-10">
+                                    <div className="w-2 h-2 bg-slate-600 rounded-full animate-ping mx-auto mb-2"></div>
+                                    <p className="text-slate-500 italic">Awaiting data ingestion sync...</p>
                                 </div>
-                                <div className="space-y-1 text-slate-300 bg-slate-900 p-2.5 rounded border border-slate-800">
-                                    <p>• Student Ref: <span className="text-white font-semibold">{successData.student_name}</span></p>
-                                    <p>• Total Counted Absences: <span className="text-white">{successData.absences_count}</span></p>
-                                    <p>• Track Delta: <span className="text-white">{successData.grade_trend}</span></p>
-                                    <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between">
-                                        <span>Calculated Risk Status:</span>
-                                        <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
-                                            successData.risk_status === 'HIGH' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                                                successData.risk_status === 'MEDIUM' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                                                    'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                        }`}>
-                                            {successData.risk_status}
-                                        </span>
+                            )}
+
+                            {/* Happy Path Display Layout */}
+                            {successData && (
+                                <div className="w-full text-left space-y-3 relative z-10">
+                                    <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs border-b border-emerald-500/10 pb-2">
+                                        <CheckCircle2 size={14} />
+                                        <span>INGESTION STATUS: SUCCESS</span>
+                                    </div>
+                                    <div className="space-y-1.5 text-slate-300">
+                                        <p>• Student: <span className="text-white font-semibold">{successData.student_details?.full_name || successData.student}</span></p>
+                                        <p>• Absences: <span className="text-white font-semibold">{successData.absences_count}</span></p>
+                                        <p>• Grade Delta: <span className="text-white font-semibold">{successData.grade_trend}</span></p>
+                                        <div className="pt-2 border-t border-slate-900/80 flex items-center justify-between">
+                                            <span>Risk Rating:</span>
+                                            <span className={`px-2.5 py-0.5 rounded-full font-bold text-[9px] ${
+                                                successData.risk_status === 'HIGH' ? 'bg-red-500/10 text-red-400 border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.1)]' :
+                                                successData.risk_status === 'MEDIUM' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                                                'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                            }`}>
+                                                {successData.risk_status}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
 
-                        {/* Scenario 1 Failure Injection Warning Banner */}
-                        {failureError && (
-                            <div className="w-full text-left bg-red-950/40 border border-red-500/30 p-4 rounded-lg space-y-2">
-                                <div className="flex items-center gap-2 text-red-400 font-bold text-sm">
-                                    <AlertOctagon size={16} />
-                                    <span>INJECTION ERROR RECOVERY</span>
+                            {/* Scenario 1 Failure Injection Warning Banner */}
+                            {failureError && (
+                                <div className="w-full text-left bg-red-950/20 border border-red-500/20 p-4 rounded-xl space-y-2 relative z-10">
+                                    <div className="flex items-center gap-2 text-red-400 font-bold text-xs border-b border-red-500/10 pb-2">
+                                        <AlertTriangle size={14} />
+                                        <span>TELEMETRY: VALIDATION EXCEPTION</span>
+                                    </div>
+                                    <p className="text-slate-300 leading-relaxed text-[11px]">
+                                        {failureError}
+                                    </p>
+                                    <div className="text-[10px] text-red-400/80 italic pt-1">
+                                        * Status Code 400 Bad Request captured safely. Core database engines remains active.
+                                    </div>
                                 </div>
-                                <p className="text-slate-300 leading-relaxed text-[11px]">
-                                    {failureError}
-                                </p>
-                                <div className="text-[10px] text-red-400 italic pt-1">
-                                    * Status Code 400 Bad Request captured safely. Core execution pipeline remains online.
-                                </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,5 +1,5 @@
-// src/context/AuthContext.jsx
-import React, { createContext, useState, useContext } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useContext } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -11,7 +11,9 @@ export const AuthProvider = ({ children }) => {
     });
 
     const switchRole = (newRole) => {
-        const username = newRole === 'SUPERVISOR' ? 'fatma_supervisor' : 'mohamed_operator';
+        let username = 'mohamed_operator';
+        if (newRole === 'SUPERVISOR') username = 'fatma_supervisor';
+        if (newRole === 'ADMIN') username = 'chaouki_admin';
         setUser({ username, role: newRole });
     };
 
